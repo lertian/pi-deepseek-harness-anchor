@@ -1,0 +1,52 @@
+{
+  "name": "pi-deepseek-harness-anchor",
+  "version": "0.1.0",
+  "description": "DeepSeek V4 Pro/Flash harness trajectory anchoring for Pi: Minimal-persona first turn, narrow tool pair, durable promotion, DSH-compatible str_replace_editor",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "deepseek",
+    "deepseek-v4",
+    "harness",
+    "dsh",
+    "anchoring",
+    "trajectory"
+  ],
+  "author": "Lertian <a33629237@outlook.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lertian/pi-deepseek-harness-anchor.git"
+  },
+  "bugs": "https://github.com/Lertian/pi-deepseek-harness-anchor/issues",
+  "homepage": "https://github.com/Lertian/pi-deepseek-harness-anchor#readme",
+  "license": "MIT",
+  "files": [
+    "extensions",
+    "README.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions/deepseek-anchor/index.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "0.84.1",
+    "@earendil-works/pi-coding-agent": "0.84.1",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typebox": "1.3.7",
+    "typescript": "^5.9.0"
+  },
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "packageManager": "pnpm@11.20.0+sha512.9a6f330a95b66446ea088faf1521405a8a01f07fde7124cc9958dfed52d4bb436737e65b08f85f37b46fcba375092558ac51262b816844b22f63406ed166bfee"
+}
