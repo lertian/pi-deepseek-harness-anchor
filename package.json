@@ -1,6 +1,6 @@
 {
   "name": "pi-deepseek-harness-anchor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DeepSeek V4 Pro/Flash harness trajectory anchoring for Pi: Minimal-persona first turn, narrow tool pair, durable promotion, DSH-compatible str_replace_editor",
   "type": "module",
   "keywords": [
