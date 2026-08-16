@@ -16,11 +16,15 @@
   "author": "Lertian <a33629237@outlook.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Lertian/pi-deepseek-harness-anchor.git"
+    "url": "git+https://github.com/lertian/pi-deepseek-harness-anchor.git"
   },
-  "bugs": "https://github.com/Lertian/pi-deepseek-harness-anchor/issues",
-  "homepage": "https://github.com/Lertian/pi-deepseek-harness-anchor#readme",
+  "bugs": "https://github.com/lertian/pi-deepseek-harness-anchor/issues",
+  "homepage": "https://github.com/lertian/pi-deepseek-harness-anchor#readme",
   "license": "MIT",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
   "files": [
     "extensions",
     "README.md",

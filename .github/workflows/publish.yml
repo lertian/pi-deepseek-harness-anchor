@@ -1,0 +1,52 @@
+# npm Trusted Publishing (OIDC) — no tokens, no 2FA OTP.
+# Trigger: push a tag like v0.2.0 (tag version must match package.json version).
+# Setup: https://www.npmjs.com -> package settings -> Trusted publishing
+#        (GitHub: lertian / pi-deepseek-harness-anchor / publish.yml)
+name: Publish to npm
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # required for OIDC trusted publishing
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+
+      # Trusted publishing requires npm CLI >= 11.5.1 (pinned for supply-chain hygiene)
+      - name: Ensure npm >= 11.5.1
+        run: npm install -g npm@12.0.2
+
+      - name: Verify tag matches package.json version
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          TAG="${GITHUB_REF_NAME#v}"
+          if [ "$PKG_VERSION" != "$TAG" ]; then
+            echo "::error::Tag '$TAG' does not match package.json version '$PKG_VERSION'"
+            exit 1
+          fi
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # OIDC auth is automatic (id-token: write). Provenance attestation
+      # is generated automatically for public packages from public repos.
+      - name: Publish
+        run: npm publish

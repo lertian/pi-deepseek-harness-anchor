@@ -5,7 +5,7 @@ DeepSeek V4 Pro/Flash trajectory anchoring for [Pi](https://github.com/badlogic/
 ```bash
 pi install npm:pi-deepseek-harness-anchor
 # or from source:
-pi install git:github.com/Lertian/pi-deepseek-harness-anchor@v0.1.0
+pi install git:github.com/lertian/pi-deepseek-harness-anchor@v0.1.0
 ```
 
 ---
@@ -25,7 +25,7 @@ pi install git:github.com/Lertian/pi-deepseek-harness-anchor@v0.1.0
 pi install npm:pi-deepseek-harness-anchor
 
 # 或从 git tag
-pi install git:github.com/Lertian/pi-deepseek-harness-anchor@v0.1.0
+pi install git:github.com/lertian/pi-deepseek-harness-anchor@v0.1.0
 
 # 本地开发
 pi install /path/to/pi-deepseek-harness-anchor
