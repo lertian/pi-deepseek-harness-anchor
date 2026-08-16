@@ -5,7 +5,10 @@ import type {
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import deepSeekAnchor from "../extensions/deepseek-anchor/index.js";
-import { MINIMAL_PERSONA } from "../extensions/deepseek-anchor/policy.js";
+import {
+  MINIMAL_PERSONA,
+  WEAK_FLASH,
+} from "../extensions/deepseek-anchor/policy.js";
 
 type Handler = (event: any, ctx: ExtensionContext) => any;
 type BranchEntry = Record<string, any>;
@@ -117,8 +120,8 @@ test("Flash marker IDs start on the Minimal tool pair and promote only on a tool
   const [before] = await run.emit("before_agent_start", {
     prompt: "解释这个选择",
   });
-  assert.equal(before.systemPrompt, MINIMAL_PERSONA);
-  assert.equal(before.message.customType, "deepseek-anchor-guide");
+  assert.equal(before.systemPrompt, WEAK_FLASH);
+  assert.equal(before.message, undefined);
 
   await run.emit("message_end", {
     message: { role: "assistant", stopReason: "stop" },

@@ -10,8 +10,8 @@ import { registerStrReplaceEditor, STR_REPLACE_EDITOR_NAME } from "./editor.js";
 import {
   DEFAULT_CONFIG,
   MINIMAL_PERSONA,
+  WEAK_FLASH,
   classifyModel,
-  flashGuideFor,
   mergeConfig,
   modelKey,
   type AnchorConfig,
@@ -20,7 +20,6 @@ import {
 } from "./policy.js";
 
 const STATE_TYPE = "deepseek-anchor-state";
-const GUIDE_TYPE = "deepseek-anchor-guide";
 const STATUS_KEY = "deepseek-anchor";
 const BOOTSTRAP_TOOLS = ["bash", STR_REPLACE_EDITOR_NAME];
 const PRO_RECOVERY_TOOLS = [
@@ -55,7 +54,9 @@ function readJson(path: string): Partial<AnchorConfig> | undefined {
       ? (parsed as Partial<AnchorConfig>)
       : undefined;
   } catch (error) {
-    throw new Error(`Could not parse DeepSeek anchor config at ${path}.`, { cause: error });
+    throw new Error(`Could not parse DeepSeek anchor config at ${path}.`, {
+      cause: error,
+    });
   }
 }
 
@@ -96,7 +97,6 @@ export default function deepSeekAnchor(pi: ExtensionAPI): void {
   let state: StateEntry | undefined;
   let sessionReady = false;
   let restoreTools: string[] = [];
-  const guided = new Set<string>();
 
   function activeWithoutEditor(): string[] {
     return pi
@@ -288,23 +288,11 @@ export default function deepSeekAnchor(pi: ExtensionAPI): void {
     if (!state || state.phase !== "anchoring") return;
     applyTools(ctx);
 
-    if (state.strategy !== "flash" || !config.flashNearFieldGuidance) {
-      return { systemPrompt: MINIMAL_PERSONA };
-    }
-
-    const guide = flashGuideFor(event.prompt);
-    const guideKey = `${state.epoch}:${event.prompt}`;
-    if (!guide || guided.has(guideKey))
-      return { systemPrompt: MINIMAL_PERSONA };
-    guided.add(guideKey);
+    // w7 alignment: Flash anchors on the weak-mode persona (classify /
+    // recall / anti-runaway / deep-think anchors carried statically);
+    // Pro anchors on the Minimal persona.
     return {
-      systemPrompt: MINIMAL_PERSONA,
-      message: {
-        customType: GUIDE_TYPE,
-        content: guide,
-        display: false,
-        details: { epoch: state.epoch, strategy: state.strategy },
-      },
+      systemPrompt: state.strategy === "flash" ? WEAK_FLASH : MINIMAL_PERSONA,
     };
   });
 

@@ -1,17 +1,26 @@
 export const MINIMAL_PERSONA = "You are a helpful software engineer assistant.";
 
-export const FLASH_GUIDE_SIMPLE =
-  "Router: classify this task (build or fix) now, then adopt the matching style - " +
-  "build: direct production; fix: inspect-first. Think deeply first, then commit and act.";
-
-export const FLASH_GUIDE_COMPLEX =
-  "Router: classify this task (build or fix) now, then adopt the matching style - " +
-  "build: direct production; fix: inspect-first. Think deeply about the architecture, " +
-  "edge cases, and integration points. Do not spend reasoning on the environment or tooling. " +
-  "Produce when your information is complete. End each reasoning block with a decision or an information need.";
+/**
+ * Weak-mode Flash persona (dsh-router-standard w7, measured optimal for
+ * Flash). Ported verbatim from v4-flash-godmode-opencode-go
+ * preset/router-core.mjs: classify instruction + recall/converge/anti-runaway
+ * anchors + deep-think closing rule. The persona carries the near-field
+ * guidance statically, so no dynamic guide injection is needed.
+ */
+export const WEAK_FLASH =
+  "You are a helpful assistant.\n" +
+  "Before acting, decide the task type (build or fix) and adopt the matching " +
+  "style: build → hands-on production; fix → inspect-and-plan.\n" +
+  "Before acting, briefly review what you have already done in this session " +
+  "and continue from where you left off; do not repeat completed steps. " +
+  "Do not run environment checks (echo, whoami, uname, node --version, date) " +
+  "or exhaustive grep/glob scans.\n" +
+  "Think deeply about the architecture, edge cases, and integration points " +
+  "before writing. Do not spend reasoning on the environment or tooling. " +
+  "Produce when your information is complete, and end each reasoning block " +
+  "with a decision or an information need.";
 
 export type AnchorStrategy = "flash" | "pro";
-export type TaskBand = "build" | "fix" | "weak";
 
 export interface ModelIdentity {
   provider: string;
@@ -23,7 +32,6 @@ export interface AnchorConfig {
   enabled: boolean;
   flashModelIds: string[];
   proModelIds: string[];
-  flashNearFieldGuidance: boolean;
   reanchorProAfterCompaction: boolean;
 }
 
@@ -31,16 +39,8 @@ export const DEFAULT_CONFIG: AnchorConfig = {
   enabled: true,
   flashModelIds: ["deepseek-v4-flash"],
   proModelIds: ["deepseek-v4-pro"],
-  flashNearFieldGuidance: true,
   reanchorProAfterCompaction: true,
 };
-
-const BUILD_RE =
-  /(开发|创建|写一个|生成|从零|做一个|游戏|网页|网站|构建|新项目|搭建|实现|做出|上线|落地|脚本|工具|应用|build|create|develop|generate|implement|make a|new project)/gi;
-const FIX_RE =
-  /(修复|修一下|调试|重构|维护|排查|报错|出错|崩溃|优化|审查|review|fix|debug|refactor|maintain|repair|broken|break|为什么|异常|故障|迁移|升级|兼容)/gi;
-const COMPLEX_RE =
-  /(重构|架构|全面|详细|设计|系统|优化|分析|survey|overview|architecture|refactor|comprehensive|detailed|design|system|optimize|analyze)/i;
 
 export function normalizeModelId(value: string): string {
   return value
@@ -85,28 +85,6 @@ export function modelKey(model: ModelIdentity): string {
   return `${normalizeModelId(model.provider)}/${normalizeModelId(model.id)}`;
 }
 
-function hitCount(pattern: RegExp, text: string): number {
-  pattern.lastIndex = 0;
-  return [...text.matchAll(pattern)].length;
-}
-
-export function classifyTask(text: string): TaskBand {
-  const build = hitCount(BUILD_RE, text);
-  const fix = hitCount(FIX_RE, text);
-  if (build > fix) return "build";
-  if (fix > build) return "fix";
-  return "weak";
-}
-
-export function isComplexTask(text: string): boolean {
-  return text.length > 120 || COMPLEX_RE.test(text);
-}
-
-export function flashGuideFor(text: string): string | undefined {
-  if (classifyTask(text) !== "weak") return undefined;
-  return isComplexTask(text) ? FLASH_GUIDE_COMPLEX : FLASH_GUIDE_SIMPLE;
-}
-
 export function mergeConfig(
   ...sources: Array<Partial<AnchorConfig> | undefined>
 ): AnchorConfig {
@@ -115,7 +93,6 @@ export function mergeConfig(
     enabled: merged.enabled === true,
     flashModelIds: validIds(merged.flashModelIds, DEFAULT_CONFIG.flashModelIds),
     proModelIds: validIds(merged.proModelIds, DEFAULT_CONFIG.proModelIds),
-    flashNearFieldGuidance: merged.flashNearFieldGuidance !== false,
     reanchorProAfterCompaction: merged.reanchorProAfterCompaction !== false,
   };
 }

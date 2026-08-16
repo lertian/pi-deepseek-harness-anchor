@@ -1,6 +1,6 @@
 # pi-deepseek-harness-anchor
 
-DeepSeek V4 Pro/Flash trajectory anchoring for [Pi](https://github.com/badlogic/pi-mono): the first turn of a session runs with the Minimal persona and a narrow `bash` + `str_replace_editor` tool pair, then the full Pi tool set is restored after the first durable signal (tool call or complete reply). Ships a DSH-schema-compatible `str_replace_editor`. Non-matching models are left completely untouched.
+DeepSeek V4 Pro/Flash trajectory anchoring for [Pi](https://github.com/badlogic/pi-mono): the first turn of a session runs with an anchored persona (Minimal for Pro, weak-mode w7 for Flash) and a narrow `bash` + `str_replace_editor` tool pair, then the full Pi tool set is restored after the first durable signal (tool call or complete reply). Ships a DSH-schema-compatible `str_replace_editor`. Non-matching models are left completely untouched.
 
 ```bash
 pi install npm:pi-deepseek-harness-anchor
@@ -12,7 +12,7 @@ pi install git:github.com/lertian/pi-deepseek-harness-anchor@v0.1.0
 
 一个面向 Pi 的 DeepSeek V4 轨迹锚定扩展。
 
-- `deepseek-v4-flash` 使用 `dsh-routing-suite` 的 Router Standard 首轮形态：固定 Minimal persona，只暴露 `bash` + `str_replace_editor`，首次工具调用后恢复 Pi 原工具集。
+- `deepseek-v4-flash` 使用 `dsh-routing-suite` 的 Router Standard 首轮形态：weak 模式 w7 persona（分类指令 + 回顾/反跑题锚 + 深度思考锚），只暴露 `bash` + `str_replace_editor`，首次工具调用后恢复 Pi 原工具集。
 - `deepseek-v4-pro` 使用 `dsh-anchored-standard` 的首轮形态：同样收窄 system prompt 与工具面，首次工具调用或首个完整回复后恢复；compaction 后进行一次恢复锚定。
 - 非匹配模型不改 system prompt，也不会启用 `str_replace_editor`。
 

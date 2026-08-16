@@ -4,3 +4,6 @@ dist/
 .DS_Store
 .pi/
 artifacts/
+
+# video production artifacts (local only)
+demo-video/

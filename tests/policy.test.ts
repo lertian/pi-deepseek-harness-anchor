@@ -1,11 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  FLASH_GUIDE_COMPLEX,
-  FLASH_GUIDE_SIMPLE,
+  WEAK_FLASH,
   classifyModel,
-  classifyTask,
-  flashGuideFor,
   mergeConfig,
 } from "../extensions/deepseek-anchor/policy.js";
 
@@ -41,17 +38,10 @@ test("supports explicit aliases for proxy model ids", () => {
   );
 });
 
-test("classifies build, fix, and ambiguous tasks", () => {
-  assert.equal(classifyTask("帮我写一个网页"), "build");
-  assert.equal(classifyTask("修复登录报错"), "fix");
-  assert.equal(classifyTask("开发并修复"), "weak");
-});
-
-test("only ambiguous Flash tasks receive near-field guidance", () => {
-  assert.equal(flashGuideFor("帮我写一个网页"), undefined);
-  assert.equal(flashGuideFor("解释一下这个选择"), FLASH_GUIDE_SIMPLE);
-  assert.equal(
-    flashGuideFor("请全面分析这个系统的架构与边界，然后说明选择"),
-    FLASH_GUIDE_COMPLEX,
-  );
+test("Flash weak persona carries the w7 anchors", () => {
+  assert.match(WEAK_FLASH, /decide the task type \(build or fix\)/);
+  assert.match(WEAK_FLASH, /do not repeat completed steps/);
+  assert.match(WEAK_FLASH, /Do not run environment checks/);
+  assert.match(WEAK_FLASH, /Think deeply about the architecture/);
+  assert.match(WEAK_FLASH, /end each reasoning block/);
 });
